@@ -11,13 +11,41 @@ struct HomeView: View {
                         HabitRow(habit: habit) { store.toggle(habit) }
                     }
                 } header: {
-                    Text(store.today, format: .dateTime.weekday(.wide).month().day())
+                    HStack {
+                        Text(store.today, format: .dateTime.weekday(.wide).month().day())
+                        Spacer()
+                        if store.streak > 0 {
+                            StreakBadge(days: store.streak)
+                        }
+                    }
                 } footer: {
                     Text("\(store.doneCount) of \(store.habits.count) done")
                 }
             }
             .navigationTitle("Today")
         }
+    }
+}
+
+struct StreakBadge: View {
+    let days: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "flame.fill")
+            Text("\(days) \(days == 1 ? "day" : "days")")
+                .contentTransition(.numericText(value: Double(days)))
+        }
+        .font(.subheadline.bold())
+        .monospacedDigit()
+        .foregroundStyle(.orange)
+        .textCase(nil)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(.orange.opacity(0.15), in: .capsule)
+        .animation(.snappy, value: days)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(days)-day streak")
     }
 }
 
