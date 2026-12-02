@@ -1,0 +1,4 @@
+project = "tuist/habits-ios"
+
+[sandbox.macos]
+prebuild = "scripts/sandbox-prebuild"

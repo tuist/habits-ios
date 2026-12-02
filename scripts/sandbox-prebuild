@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Prepares the ready snapshot that Tuist macOS sandboxes for this repository boot from.
+# See https://tuist.dev/en/docs/guides/features/sandboxes#ready-macs
+set -euo pipefail
+mise trust --quiet
+mise install
+tuist install
+tuist generate --no-open
+xcodebuild build -workspace Habits.xcworkspace -scheme Habits \
+  -destination "platform=iOS Simulator,name=iPhone 17 Pro"
