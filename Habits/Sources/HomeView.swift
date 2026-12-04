@@ -7,6 +7,9 @@ struct HomeView: View {
         NavigationStack {
             List {
                 Section {
+                    StreakCard(streak: store.streak)
+                }
+                Section {
                     ForEach(store.habits) { habit in
                         HabitRow(habit: habit) { store.toggle(habit) }
                     }
@@ -18,6 +21,30 @@ struct HomeView: View {
             }
             .navigationTitle("Today")
         }
+    }
+}
+
+struct StreakCard: View {
+    let streak: Int
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 28))
+                .foregroundStyle(streak > 0 ? .orange : .secondary)
+                .frame(width: 52, height: 52)
+                .background((streak > 0 ? Color.orange : Color.secondary).opacity(0.15), in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Current streak").font(.subheadline).foregroundStyle(.secondary)
+                Text("\(streak) \(streak == 1 ? "day" : "days")")
+                    .font(.title2.bold())
+                    .contentTransition(.numericText())
+            }
+            Spacer()
+        }
+        .padding(.vertical, 4)
+        .animation(.default, value: streak)
+        .accessibilityElement(children: .combine)
     }
 }
 
