@@ -7,4 +7,4 @@ mise install
 tuist install
 tuist generate --no-open
 xcodebuild build -workspace Habits.xcworkspace -scheme Habits \
-  -destination "platform=iOS Simulator,name=iPhone 17 Pro"
+  -destination "platform=iOS Simulator,name=iPhone 18 Pro"

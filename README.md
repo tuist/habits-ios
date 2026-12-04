@@ -8,4 +8,4 @@ tuist install
 tuist generate
 ```
 
-Run the tests with `tuist test`, or with `xcodebuild test -workspace Habits.xcworkspace -scheme Habits -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`.
+Run the tests with `tuist test`, or with `xcodebuild test -workspace Habits.xcworkspace -scheme Habits -destination 'platform=iOS Simulator,name=iPhone 18 Pro'`.
