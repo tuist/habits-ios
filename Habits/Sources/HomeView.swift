@@ -7,6 +7,9 @@ struct HomeView: View {
         NavigationStack {
             List {
                 Section {
+                    StreakCard(streak: store.streak, isDoneToday: store.doneCount > 0)
+                }
+                Section {
                     ForEach(store.habits) { habit in
                         HabitRow(habit: habit) { store.toggle(habit) }
                     }
@@ -18,6 +21,39 @@ struct HomeView: View {
             }
             .navigationTitle("Today")
         }
+    }
+}
+
+struct StreakCard: View {
+    let streak: Int
+    let isDoneToday: Bool
+
+    private var message: String {
+        if isDoneToday { return "You're on a roll. See you tomorrow!" }
+        if streak > 0 { return "Finish a habit today to keep it going." }
+        return "Finish a habit today to start a streak."
+    }
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 28))
+                .foregroundStyle(streak > 0 ? .orange : .secondary)
+                .symbolEffect(.bounce, value: streak)
+                .frame(width: 52, height: 52)
+                .background(.orange.opacity(streak > 0 ? 0.15 : 0.08), in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(streak)-day streak")
+                    .font(.title2.bold())
+                    .contentTransition(.numericText(value: Double(streak)))
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+        .animation(.default, value: streak)
+        .accessibilityElement(children: .combine)
     }
 }
 
