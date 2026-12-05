@@ -8,3 +8,33 @@ tuist install
 tuist generate --no-open
 xcodebuild build -workspace Habits.xcworkspace -scheme Habits \
   -destination "platform=iOS Simulator,name=iPhone 18 Pro"
+
+# Installs and launches the app once on the simulator sessions use, so the
+# snapshot holds it: on a fresh Mac the first install took 12-25 s and the first
+# launch 12-16 s, against under 1 s and 2-4 s afterwards. It picks the iPhone 18
+# Pro that Tuist boots when the Mac starts: one the image warmed (its data over
+# 500 MB), on the newest runtime. A failure only costs the session that head
+# start, so it doesn't fail the prebuild.
+warm_simulator() {
+  local device app bundle_id devices
+  devices="$HOME/Library/Developer/CoreSimulator/Devices"
+  device="$(xcrun simctl list devices available -j | /opt/homebrew/bin/jq -r '
+    .devices | to_entries[] | .key as $runtime | .value[]
+    | select(.name == "iPhone 18 Pro") | "\($runtime | split(".") | last) \(.udid)"' |
+    while read -r runtime udid; do
+      kb="$(du -sk "$devices/$udid/data" 2>/dev/null | cut -f1)"
+      if [ "${kb:-0}" -gt 512000 ]; then warm=1; else warm=0; fi
+      echo "$warm $runtime $udid"
+    done | sort -k1,1nr -k2,2Vr | head -1 | cut -d' ' -f3)"
+  app="$(ls -d "$HOME"/Library/Developer/Xcode/DerivedData/Habits-*/Build/Products/Debug-iphonesimulator/Habits.app | head -1)"
+  [ -n "$device" ] && [ -n "$app" ] || return 1
+  bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" || return 1
+  xcrun simctl boot "$device" 2>/dev/null || true
+  xcrun simctl bootstatus "$device" -b >/dev/null || return 1
+  xcrun simctl install "$device" "$app" || return 1
+  xcrun simctl launch --terminate-running-process "$device" "$bundle_id" || return 1
+  sleep 10
+  xcrun simctl terminate "$device" "$bundle_id" || true
+  xcrun simctl shutdown "$device" || true
+}
+warm_simulator || echo "warning: could not warm the simulator up" >&2
